@@ -2,66 +2,93 @@ require_relative 'day'
 
 class Day02 < Day # >
 
-  WAYPOINTS = "roygbv".chars.map.with_index {|c, i| [c, i]}.to_h
+  WAYPOINTS = "roygbv".chars.map.with_index.to_h
 
   # @example
   #   day.part1 #=> 16
-
   def part1
-    distance_robot_traveled(input)
+    Robot
+      .new(input)
+      .run
+      .distance
   end
 
   # @example
   #   day = new('rybryb')
   #   day.part2 #=> 32
   def part2
-    distance_robot_traveled(rearrange_program_for_max_distance(input))
+    Robot
+      .new(input)
+      .optimize_for_distance
+      .run
+      .distance
   end
 
-  # @example roygbv
-  #   day.distance_robot_traveled('roygbv') #=> 11
-  # @example vbgyor
-  #   day.distance_robot_traveled('vbgyor') #=> 30
-  # @example vvvvvv
-  #   day.distance_robot_traveled('vvvvvv') #=> 35
-  # @example rrbbyy
-  #   day.distance_robot_traveled('rrbbyy') #=> 32
-  def distance_robot_traveled(program)
-    program = program.chars
-    current_pos = 0
-    distance = 0
-    program.each do |next_waypoint|
-      next_pos = WAYPOINTS[next_waypoint]
+  class Robot
+    attr_reader :distance, :program
 
+    def initialize(program)
+      @program = program
+      @distance = 0
+      @current_pos = 0
+    end
+
+    # @example roygbv
+    #   new('roygbv').run.distance #=> 11
+    # @example vbgyor
+    #   new('vbgyor').run.distance #=> 30
+    # @example vvvvvv
+    #   new('vvvvvv').run.distance #=> 35
+    # @example rrbbyy
+    #   new('rrbbyy').run.distance #=> 32
+    def run
+      @program
+        .chars
+        .each do |next_waypoint|
+          next_pos = WAYPOINTS[next_waypoint]
+          @distance += distance_between(@current_pos, next_pos)
+          @current_pos = next_pos
+        end
+
+      self
+    end
+
+    def distance_between(here, there)
       case
-      when current_pos < next_pos
-        distance += next_pos - current_pos
-      when current_pos == next_pos
-        distance += WAYPOINTS.length
-      when current_pos > next_pos
-        distance += (WAYPOINTS.length - current_pos) + next_pos
+      when here <  there ; there - here
+      when here == there ; WAYPOINTS.length
+      when here >  there ; WAYPOINTS.length - here + there
       else
         raise "lolwut?"
       end
-      current_pos = next_pos
     end
-    distance
-  end
 
-  # @example rybryb
-  #   day.rearrange_program_for_max_distance('rybryb') #=> 'rrbbyy'
-  # @example vrvbvg
-  #   day.rearrange_program_for_max_distance('vrvbvg') #=> 'rvvvbg'
-  def rearrange_program_for_max_distance(program)
-    tally = program.chars.tally
+    # @example rybryb
+    #   new('rybryb').optimize_for_distance.program #=> 'rrbbyy'
+    # @example vrvbvg
+    #   new('vrvbvg').optimize_for_distance.program #=> 'rvvvbg'
+    def optimize_for_distance
+      wp_counts = @program.chars.tally
 
-    rearranged = []
-    rearranged << [ "r", tally.delete("r") ]
-    while !tally.empty? do
-      next_farthest_waypoint = tally.keys.max_by { |other| distance_robot_traveled("#{rearranged.last.first}#{other}") }
-      rearranged << [ next_farthest_waypoint, tally.delete(next_farthest_waypoint) ]
+      rearranged = []
+      rearranged << [ "r", wp_counts.delete("r") ]
+      while !wp_counts.empty? do
+        next_farthest_waypoint =
+          wp_counts
+            .keys
+            .max_by { |other|
+              distance_between(
+                WAYPOINTS[rearranged.last.first],
+                WAYPOINTS[other]
+              )
+            }
+        rearranged << [ next_farthest_waypoint, wp_counts.delete(next_farthest_waypoint) ]
+      end
+
+      @program = rearranged.map{|instruction,count| instruction * count}.join
+
+      self
     end
-    rearranged.map{|wp,count| wp*count}.join
   end
 
   EXAMPLE_INPUT = File.read("../inputs/day02-example-input.txt")

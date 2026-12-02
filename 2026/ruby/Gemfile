@@ -11,7 +11,7 @@ gem "matrix"
 
 gem "rake"
 gem "pry"
-gem "minitest" #, "= 5.25.1" # 5.25.2 causes yard-doctest's anon class to appear in test names :(
+gem "minitest"
 gem "yard-doctest"
 gem "mutex_m" # yard-doctest uses this, but it'll be yoinked from default gems in Ruby 3.4
 gem "rspec"

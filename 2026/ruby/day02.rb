@@ -6,19 +6,26 @@ class Day02 < Day # >
 
   # @example
   #   day.part1 #=> 16
-  # @example roygbv
-  #   day = new('roygbv')
-  #   day.part1 #=> 11
-  # @example vbgyor
-  #   day = new('vbgyor')
-  #   day.part1 #=> 30
-  # @example vvvvvv
-  #   day = new('vvvvvv')
-  #   day.part1 #=> 35
-  def part1
-    program = input.chars
-    current_pos = 0
 
+  def part1
+    distance_robot_traveled(input)
+  end
+
+  # @example
+  #   day = new('rybryb')
+  #   day.part2 #=> 32
+  def part2
+  end
+
+  # @example roygbv
+  #   day.distance_robot_traveled('roygbv') #=> 11
+  # @example vbgyor
+  #   day.distance_robot_traveled('vbgyor') #=> 30
+  # @example vvvvvv
+  #   day.distance_robot_traveled('vvvvvv') #=> 35
+  def distance_robot_traveled(program)
+    program = program.chars
+    current_pos = 0
     distance = 0
     program.each do |next_waypoint|
       next_pos = WAYPOINTS[next_waypoint]
@@ -36,11 +43,6 @@ class Day02 < Day # >
       current_pos = next_pos
     end
     distance
-  end
-
-  # @example
-  #   day.part2 #=> 'how are you'
-  def part2
   end
 
   EXAMPLE_INPUT = File.read("../inputs/day02-example-input.txt")

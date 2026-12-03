@@ -69,13 +69,7 @@ class Day02 < Day # >
     end
 
     def distance_between(here, there)
-      case
-      when here <  there ; there - here
-      when here == there ; WAYPOINTS.length
-      when here >  there ; WAYPOINTS.length - here + there
-      else
-        raise "lolwut?"
-      end
+      ((there - here - 1) % WAYPOINTS.length) + 1
     end
 
     # @example rybryb

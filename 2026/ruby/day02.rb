@@ -28,9 +28,24 @@ class Day02 < Day # >
     attr_reader :distance, :program
 
     def initialize(program)
-      @program = program
+      @program = program.strip
       @distance = 0
       @current_pos = 0
+      validate_program!
+    end
+
+    def instruction_counts
+      @instruction_counts ||= @program.chars.tally
+    end
+
+    # @example
+    #   new('rgb').validate_program! #=> true
+    # @example nawp
+    #   new('nawp').validate_program! #=> raise ArgumentError, "unknown waypoints: n, a, w, p"
+    def validate_program!
+      unknown = instruction_counts.keys - WAYPOINTS.keys
+      raise ArgumentError, "unknown waypoints: #{unknown.join(', ')}" unless unknown.empty?
+      true
     end
 
     # @example roygbv
@@ -68,10 +83,10 @@ class Day02 < Day # >
     # @example vrvbvg
     #   new('vrvbvg').optimize_for_distance.program #=> 'rvvvbg'
     def optimize_for_distance
-      wp_counts = @program.chars.tally
+      wp_counts = instruction_counts.dup
 
       rearranged = []
-      rearranged << [ "r", wp_counts.delete("r") ]
+      rearranged << [ "r", wp_counts.delete("r") || 0 ]
       while !wp_counts.empty? do
         next_farthest_waypoint =
           wp_counts

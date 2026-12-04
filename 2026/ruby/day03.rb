@@ -8,6 +8,7 @@ class Day03 < Day # >
   end
 
   def part2
+    count_squares(input, include_rotated: true)
   end
 
   # @example
@@ -24,14 +25,18 @@ class Day03 < Day # >
   #
   # @example thirty squares
   #   day.count_squares(Day03::MAP_WITH_THIRTY_SQUARES) #=> 30
-  def count_squares(input)
+  #
+  # @example one rotated square
+  #   Day03::ROTATED_MAPS_WITH_ONE_SQUARE.map { |map| day.count_squares(map, include_rotated: true) } #=> [1, 1, 1, 1]
+  def count_squares(input, include_rotated: false)
     trees = find_trees(input)
     trees
       .to_a
       .permutation(2)
       .count { |(r1, c1), (r2, c2)| # tree pairs, candidates for being sides
-        dr, dc = r2 - r1, c2 - c1  # vector from 1 to 2 ...
-        next false if dr != 0 && dc != 0 # ... should be 0 in at least one dimension to be horiz or vert
+        dr, dc = r2 - r1, c2 - c1  # vector from 1 to 2
+        horizontal_or_vertical = dr == 0 || dc == 0
+        next false unless include_rotated || horizontal_or_vertical
 
         # rotate vector, add to 1 and 2, check if there's a tree at those other corners
         trees.include?([r1 - dc, c1 + dr]) && trees.include?([r2 - dc, c2 + dr])
@@ -50,7 +55,7 @@ class Day03 < Day # >
           }
       }
       trees
-    end
+  end
 
   EXAMPLE_INPUT = File.read("../inputs/day03-example-input.txt")
 
@@ -132,4 +137,37 @@ class Day03 < Day # >
     #####
     #####
   MAP
+
+  ROTATED_MAPS_WITH_ONE_SQUARE = [
+    <<~MAP,
+      #...#
+      .....
+      .....
+      .....
+      #...#
+    MAP
+    <<~MAP,
+      .#...
+      ....#
+      .....
+      #....
+      ...#.
+    MAP
+    <<~MAP,
+      ..#..
+      .....
+      #...#
+      .....
+      ..#..
+    MAP
+    <<~MAP,
+      ....#..
+      .......
+      #......
+      .......
+      ......#
+      .......
+      ..#....
+    MAP
+  ]
 end

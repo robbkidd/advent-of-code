@@ -11,9 +11,8 @@ class Day04 < Day # >
       .reduce(&:+)
   end
 
-  # @example
-  #   day.part2 #=> 'how are you'
   def part2
+    shortest_instruction_sequence_for(input.delete("\n"))
   end
 
   # @example rgbrgbrgbr
@@ -28,6 +27,9 @@ class Day04 < Day # >
   #   day.shortest_instruction_sequence_for('??b?????') #=> 1
   # @example ???
   #   day.shortest_instruction_sequence_for('???') #=> 1
+  #
+  # @example part 2
+  #   day.shortest_instruction_sequence_for('rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r') #=> 16
   def shortest_instruction_sequence_for(barcode)
     instructions = barcode.chars
     (1..barcode.length).each do |period|

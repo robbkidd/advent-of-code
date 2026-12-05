@@ -111,33 +111,19 @@ class Day05 < Day # >
     #   mw.push_button("*2") #=> 8192
     #   mw.push_button("*2") #=> 8192
     def push_button(button)
-      # raise ArgumentError, "#{button} isn't a button on this microwave" unless buttons.include?(button)
-
       result =
         case button
-        when %r{\A\d+\z}
-          @display == 0 ? Integer(button) : Integer(@display.to_s + button)
-
-        when %r{\A\*(\d+)\z}
-          @display * Integer($1)
-
-        when %r{\A\/(\d+)\z}
-          @display / Integer($1) # given ints, / truncates result to an int (i.e. rounds down)
-
-        when %r{\A(\d)->(\d)\z} # assuming only ever single digits are given to swap
-          Integer(@display.to_s.tr($1, $2))
-
-        when "oct"
-          Integer(@display.to_s(8))
-
-        when "bksp"
-          @display < 10 ? 0 : Integer(@display.to_s.chop)
-
+        when %r{\A\d+\z}        ; (@display == 0) ? Integer(button) : Integer(@display.to_s + button)
+        when %r{\A\*(\d+)\z}    ; @display * Integer($1)
+        when %r{\A\/(\d+)\z}    ; @display / Integer($1)
+        when %r{\A(\d)->(\d)\z} ; Integer(@display.to_s.tr($1, $2))
+        when "oct"              ; Integer(@display.to_s(8))
+        when "bksp"             ; (@display < 10) ? 0 : Integer(@display.to_s.chop)
         else
           raise ArgumentError, "I don't know how to do #{button} yet."
         end
 
-      @display = result < 10_000 ? result : @display
+      @display = (result < 10_000) ? result : @display
     end
 
     def self.example

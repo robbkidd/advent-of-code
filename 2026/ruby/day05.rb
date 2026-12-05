@@ -22,10 +22,27 @@ class Day05 < Day # >
           end
       end
 
-    reachable_numbers.to_a.reduce(&:+)
+    reachable_numbers.reduce(&:+)
   end
 
+  # @example
+  #   day.part2 #=> 35332647
   def part2
+    microwave = FancyMicrowave.new(input)
+    reachable_numbers = Set.new.add(0)
+    frontier = [0]
+
+    while a_number_previously_seen = frontier.pop do
+      microwave
+        .buttons
+        .each do |button|
+          microwave.set_display(a_number_previously_seen)
+          microwave.push_button(button)
+          frontier << microwave.display if reachable_numbers.add?(microwave.display)
+        end
+      end
+
+    reachable_numbers.reduce(&:+)
   end
 
   class FancyMicrowave
@@ -87,10 +104,16 @@ class Day05 < Day # >
     #   mw.set_display(26)
     #   mw.push_button("bksp") #=> 2
     #   mw.push_button("bksp") #=> 0
+    #
+    # @example ignore pushes that cause display to go over 4 digits
+    #   mw = new
+    #   mw.set_display(4096)
+    #   mw.push_button("*2") #=> 8192
+    #   mw.push_button("*2") #=> 8192
     def push_button(button)
       # raise ArgumentError, "#{button} isn't a button on this microwave" unless buttons.include?(button)
 
-      @display =
+      result =
         case button
         when %r{\A\d+\z}
           @display == 0 ? Integer(button) : Integer(@display.to_s + button)
@@ -113,6 +136,8 @@ class Day05 < Day # >
         else
           raise ArgumentError, "I don't know how to do #{button} yet."
         end
+
+      @display = result < 10_000 ? result : @display
     end
 
     def self.example
@@ -120,6 +145,7 @@ class Day05 < Day # >
     end
 
     # really only for test setup
+    # turns out - not only for test setup
     def set_display(number)
       @display = Integer(number)
     end

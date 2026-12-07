@@ -13,7 +13,26 @@ class Day06 < Day # >
     lighting_system.find_center_light
   end
 
+  EXAMPLE_COORDS =
+    { "1" => [11,20],
+      "2" => [10,22],
+      "3" => [12,20],
+      :find => "7" }
+
+  REAL_COORDS =
+    { "1" => [47,30],
+      "2" => [29,59],
+      "3" => [56,35],
+      :find => "2026" }
+
+  # @example
+  #   day.part2 #=> [[12, 22]]
   def part2
+    orient = (input == EXAMPLE_INPUT) ? EXAMPLE_COORDS : REAL_COORDS
+    target = orient.delete(:find)
+
+    coords = lighting_system.triangulate(target, orient)
+    (1 == coords.length) ? coords.first : :gonna_need_to_do_more_work
   end
 
   class LightingSystem
@@ -63,6 +82,20 @@ class Day06 < Day # >
           }
           .last # return distance
       end
+    end
+
+    def triangulate(target, orient_on)
+      orient_on
+        .map { |id, coord|
+          distance = light_map[id].distances[target]
+          (-distance..distance).to_a
+            .permutation(2).to_a
+            .keep_if { |x,y| (x).abs + (y).abs == distance }
+            .map { |offset|
+              coord.zip(offset).map { |p| p.reduce(&:+) }
+            }
+        }
+        .reduce(&:intersection)
     end
 
     # @example

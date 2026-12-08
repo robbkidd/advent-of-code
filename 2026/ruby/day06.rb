@@ -57,8 +57,6 @@ class Day06 < Day # >
             end
         end
 
-      calculate_distances
-
       self
     end
 
@@ -69,16 +67,8 @@ class Day06 < Day # >
       def initialize(id)
         @id = id
         @neighbors = Set.new
-        @distances = :not_calculated_yet
+        @distances = nil
         @coord = :unknown
-      end
-
-      def farthest_distance_to_other_light
-        @distances
-          .max_by { |_other, distance|
-            distance
-          }
-          .last # return distance
       end
     end
 
@@ -112,12 +102,12 @@ class Day06 < Day # >
             # skip if this neighbor's location is indeterminate from the known grid so far
             next unless neighbor_coord = maybe_determine_neighbor_location(id, neighbor_id)
 
-            neighboring_light = place_light(neighbor_id, neighbor_coord)
+            place_light(neighbor_id, neighbor_coord)
             queue << neighbor_id
 
             # only keep possible target locations for which the newly placed light agrees on distance
             candidates.select! { |c|
-              manhattan(c, neighbor_coord) == neighboring_light.distances[target]
+              manhattan(c, neighbor_coord) == distances(neighbor_id)[target]
             }
           end
       end
@@ -132,7 +122,7 @@ class Day06 < Day # >
           .keep_if { |neighbor_coord|
             # all the placed lights agree with the distance to this neighbor light's possible location?
             @grid.all? { |coord, some_other_light|
-              manhattan(neighbor_coord, coord) == light_map[some_other_light].distances[neighbor_id]
+              manhattan(neighbor_coord, coord) == distances(some_other_light)[neighbor_id]
             }
           }
       # it's a *known* location if only one neighbor coord matched the distances expected by placed lights
@@ -146,9 +136,8 @@ class Day06 < Day # >
       result =
         survey_queue.shift(3)
           .map { |id|
-            located_light = light_map[id]
-            coord = located_light.coord
-            distance = located_light.distances[target]
+            coord = light_map[id].coord
+            distance = distances(id)[target]
             (-distance..distance).to_a
               .repeated_permutation(2).to_a
               .keep_if { |x,y| (x).abs + (y).abs == distance }
@@ -167,9 +156,21 @@ class Day06 < Day # >
     def find_center_light
       light_map
         .min_by { |id, light|
-          light.farthest_distance_to_other_light
+          farthest_distance_to_any_other_light_from(id)
         }
         .first # return the id
+    end
+
+    def farthest_distance_to_any_other_light_from(id)
+        distances(id)
+          .max_by { |_other, distance|
+            distance
+          }
+          .last # return distance
+    end
+
+    def distances(id)
+      light_map[id].distances ||= minimum_distances_from(id)
     end
 
     def calculate_distances
